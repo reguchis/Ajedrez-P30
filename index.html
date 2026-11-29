@@ -145,6 +145,9 @@ p{margin:0}
 .sech{margin:18px 4px 6px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}h2+.sech{margin-top:6px}.subt{margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.1));font-size:.75rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.subt.f{border-top:0;padding-top:0;margin-top:4px}
 .card>summary{font-size:15px}
 .cardin{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+/* 1.6.3: Ajustes con las mismas medidas que Asistencia y Tareas */
+.ajg>details.card>.cardin{margin-top:2px}
+.ajg .note{font-size:12px;line-height:1.4}
 .cardin .row .btn{flex:1 1 auto}
 .bdg{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .bdg .btn{width:100%}
@@ -164,6 +167,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:40px;min-width:52px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip{position:relative}
+.chip::before{content:'';position:absolute;inset:-3px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .prog{font-size:.9rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .prog.done{color:var(--felt)}
@@ -594,7 +599,7 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.2";var BUILD="f4675b94"; window.__APPVER=VERSION;
+var VERSION="1.6.3";var BUILD="52bdb13f"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
@@ -756,8 +761,8 @@ const fnW=x=>String(x==null?'':x).normalize('NFD').replace(/[̀-ͯ]/g,'').split(
 fnSl=x=>fnW(x).map(w=>w[0].toUpperCase()+w.slice(1)).join(''),
 fnPer=d=>{d=d instanceof Date?d:d?new Date(String(d).slice(0,10)+'T12:00'):new Date();if(isNaN(d))d=new Date();const m=d.getMonth()+1,y=d.getFullYear();return m>=8?y+'A':m==1?(y-1)+'A':y+'B'},
 fnHoy=()=>{try{if(typeof LSD=='function')return LSD().replace(/\s/g,'')}catch(e){}return fnPer()},
-fnMat=s=>{const w=fnW(String(s||'').split('.')[0]),R={I:1,II:2,III:3,IV:4,V:5,VI:6};let n='';if(w.length>1&&R[w[w.length-1]])n=R[w.pop()];else if(w.length>1&&/^\d+$/.test(w[w.length-1]))n=w.pop();let a=w.filter(x=>/^[A-Z]/.test(x)).map(x=>x[0]).join('');if(a.length<2)a=fnSl(w[0]||'').slice(0,10);return a+n},
-fnPar=p=>{const t=String(p||'');if(/semestre/i.test(t))return'Semestre';if(/final/i.test(t))return'Final';const m=t.match(/(\d+)/);return m?'P'+m[1]:fnSl(t)},
+
+
 fnSt=()=>{const n=new Date(),z=x=>(x<10?'0':'')+x;return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+'_'+z(n.getHours())+z(n.getMinutes())},
 FNM=(a,q,per,parts)=>[a,q,per===null?'':per||fnHoy(),...(parts||[]).map(x=>String(x==null?'':x))].filter(Boolean).join('_')+'_'+fnSt();
 
@@ -1538,7 +1543,7 @@ function viewAj(){
   var cfg=SBT('Datos del torneo',1)+'<div class="field"><label for="in-name">Nombre del torneo</label>'+
     '<input class="text" id="in-name" type="text" maxlength="80" value="'+esc(state.name)+'"'+dis()+'></div>'+
     '<div class="field"><label for="in-doc">Docente que organiza</label>'+
-    '<input class="text" id="in-doc" type="text" maxlength="80" autocomplete="name" value="'+esc(state.docente||"")+'"'+dis()+'></div>'+
+    '<input class="text" id="in-doc" type="text" maxlength="80" autocomplete="name" placeholder="Nombre completo" value="'+esc(state.docente||"")+'"'+dis()+'></div>'+
     '<button type="button" class="btn wf" id="b-cfg-save" data-act="cfg-save"'+dis()+'>Guardar</button>'+SBT('Partidas')+settingsBlock()+SBT('Pantalla')+
     '<p class="segl">Tema</p><div class="seg" role="group" aria-label="Tema">'+[["light","Claro"],["dark","Oscuro"],["auto","Auto"]].map(function(x){var on=(document.documentElement.getAttribute("data-theme")||"auto")===x[0];return '<button type="button" data-act="theme" data-v="'+x[0]+'"'+(on?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+x[1]+'</button>';}).join("")+'</div><button type="button" class="swi" id="b-swp" data-act="swp" role="switch" aria-checked="'+(SWP()?'true':'false')+'"><span>Deslizar entre pestañas</span><i aria-hidden="true"></i></button><p class="note">Encendido, cambias de pestaña deslizando el dedo a la izquierda o a la derecha (además de los botones de abajo). Se guarda al tocarlo, solo en este equipo.</p>';
   if(state.rondas.length>0) cfg+='<p class="note">Con el torneo empezado, los jugadores se agregan o retiran en la pestaña Jugadores. Un cambio de tableros reacomoda la ronda actual solo si aún no tiene resultados.</p>';
@@ -1602,7 +1607,7 @@ function viewAj(){
   /* 1.6.0: Ajustes agrupado como en Asistencia y Tareas: Tus datos › «Mis datos y respaldo» (Protección, Respaldo y Google Drive adentro), Tu app, Ayuda › «Ayuda y versión», Cuidado › «Borrar datos». Para salir: el botón ⏻ de arriba. */
   var datIn='<p class="note">El torneo vive en este aparato. Aquí lo proteges y sacas copias. <b>No borres los «datos de sitios» de reguchis.github.io</b> ni aceptes borrar datos al quitar un ícono: también se borrarían Asistencia y Tareas.</p>'+(IS_PWA&&!FRAMED&&!readOnly?sub("prc",prTitle(),prInner()):'')+sub("bkc","Respaldo",bk)+(readOnly?'':sub("gdc",'<span>Sincronizar con Google Drive'+(gdOn()?' <span class="sumv">· activa</span>':'')+'</span>',gdInner()));
   var datOpen=ui.cards.datc||ui.cards.prc||ui.cards.bkc||ui.cards.gdc;
-  h+=SH('Tus datos')+'<div class="ajg"><details class="card" id="datc"'+(datOpen?' open':'')+'><summary><span>Mis datos y respaldo'+(IS_PWA&&!FRAMED&&!readOnly?' <span class="sumv">· '+prTitleTx()+'</span>':'')+'</span></summary><div class="cardin">'+datIn+'</div></details></div>';
+  h+=SH('Tus datos')+'<div class="ajg"><details class="card" id="datc"'+(datOpen?' open':'')+'><summary><span>Mis datos y respaldo'+(IS_PWA&&!FRAMED&&!readOnly?' <span class="sumv" style="color:var('+(prOk()?'--felt':'--danger')+')">· '+prTitleTx()+'</span>':'')+'</span></summary><div class="cardin">'+datIn+'</div></details></div>';
   h+=SH('Tu app')+'<div class="ajg">'+card("cfgc","Configuración",cfg)+'</div>';
   var ayOpen=ui.cards.ayv||ui.cards.ayc||ui.cards.actc||ui.cards.acerca;
   h+=SH('Ayuda')+'<div class="ajg"><details class="card" id="ayv"'+(ayOpen?' open':'')+'><summary><span>Ayuda y versión <span class="sumv">· versión '+VERSION+'</span></span></summary><div class="cardin">'+ay+sub("actc",'<span>Actualizaciones <span class="sumv">· versión '+VERSION+'</span></span>',updInner())+aboutHtml().replace('<details class="card" id="acerca"','<details class="sub" id="acerca"')+'</div></details></div>';
