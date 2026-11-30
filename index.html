@@ -324,7 +324,13 @@ summary{color:var(--ink)}
 .ulcb{flex:none;min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:700;font-size:17px;cursor:pointer}.ulc.ulco .ulcb{border-color:#d97706}.ulcb:disabled{opacity:.35;cursor:default}
 </style>
 <style>/* 1.4.13: proyector con pocas mesas */@media(min-width:700px){.pj-grid.pj-one{grid-template-columns:1fr!important;gap:10px}.pj-grid.pj-one .pj-row{font-size:1.45em;padding:10px 18px}}</style>
-</head>
+<style>/* 1.6.5: el título de una sección abierta se resalta (fondo suave, barra y color); las secciones dentro de otra, solo barra y color; al plegarla vuelve a normal. Como en Asistencia 2.3.9 y Tareas 1.4.7 */
+details:not(.msec)[open]>summary{color:var(--felt);background:color-mix(in srgb,var(--felt) 14%,transparent);border-left:4px solid var(--felt);border-radius:8px;padding-left:10px;padding-right:8px;margin-left:-4px;margin-bottom:6px}
+details.card[open]>summary,details:not(.sub):not(.card):not(.msec)[open]>summary{padding-top:8px;padding-bottom:8px}
+details[open] details:not(.msec)[open]>summary{background:transparent;border-left-width:3px;border-radius:0}
+details:not(.msec)[open]>summary b:not([class]){color:var(--felt)}
+details:not(.msec)[open]>summary::after{color:var(--felt)}
+</style></head>
 <body>
 
 <div class="app">
@@ -609,7 +615,7 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.4";var BUILD="86951259"; window.__APPVER=VERSION;
+var VERSION="1.6.5";var BUILD="28a76b01"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
