@@ -425,11 +425,13 @@ function pairRound(st){
   var S=stats(st), isLast=st.rondas.length>=st.rounds-1;
   var list=st.players.filter(function(p){return p.active;}).map(function(p){return p.id;})
     .sort(function(x,y){return S[y].pts-S[x].pts||x-y;});
-  var bye=null,rrp=rrPairs(st);
+  var bye=null,rrp=rrPairs(st),byeC=[],full=list;
   if(rrp){bye=rrp.bye; if(bye!=null) list=list.filter(function(x){return x!==bye;});}
   else if(list.length%2===1){
-    for(var i=list.length-1;i>=0;i--){if(!S[list[i]].bye){bye=list[i];break;}}
-    if(bye==null) bye=list[list.length-1];
+    // 1.6.4 (J-01): candidatos a descansar, del de menos puntos al de más, sin descanso previo
+    for(var i=list.length-1;i>=0;i--){if(!S[list[i]].bye) byeC.push(list[i]);}
+    if(!byeC.length) byeC.push(list[list.length-1]);
+    bye=byeC[0];
     list=list.filter(function(x){return x!==bye;});
   }
   var played=function(a,b){return S[a].opp.indexOf(b)>=0;};
@@ -457,6 +459,14 @@ function pairRound(st){
     return null;
   }
   var pairs=rrp?rrp.pairs:rec(list,false);
+  // 1.6.4 (J-01): si con ese descanso habría que repetir rival, prueba con el siguiente candidato
+  if(!pairs&&!rrp){
+    for(var bc=1;bc<byeC.length&&!pairs;bc++){
+      var l2=full.filter(function(x){return x!==byeC[bc];});
+      nodes=0;var p2=rec(l2,false);
+      if(p2){pairs=p2;bye=byeC[bc];list=l2;}
+    }
+  }
   if(!pairs){nodes=0;pairs=rec(list,true);}
   if(!pairs){pairs=[];for(var j=0;j+1<list.length;j+=2)pairs.push([list[j],list[j+1]]);}
   // Mejora por intercambio: cambia rivales entre dos mesas si eso evita repetir color sin romper los grupos de puntos.
@@ -599,7 +609,7 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.3";var BUILD="52bdb13f"; window.__APPVER=VERSION;
+var VERSION="1.6.4";var BUILD="4a9f4af3"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
