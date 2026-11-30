@@ -1,6 +1,6 @@
 # Ajedrez Escolar
 
-**30 Santo Domingo · versión 1.3.30**
+**30 Santo Domingo · versión 1.6.4**
 
 Aplicación para organizar torneos de ajedrez escolar con sistema suizo: registro por número, sorteo automático, emparejamientos sin repetir rival, tandas según los tableros disponibles, captura de resultados, reloj de tanda con avisos, modo proyector y tabla de posiciones con desempates. Funciona con o sin internet.
 
@@ -21,7 +21,7 @@ Programación asistida por inteligencia artificial (Claude, de Anthropic).
 
 - Aplicación web progresiva (PWA)
 - Lenguajes: HTML5, CSS3 y JavaScript
-- Datos: localStorage en el dispositivo
+- Datos: localStorage en el dispositivo; sincronización opcional con el Google Drive de cada docente (carpeta oculta de la app)
 - Archivos: JSON (respaldos) y CSV (resultados)
 - Emparejamiento: sistema suizo con desempates Buchholz, programado sin librerías externas
 
@@ -37,7 +37,7 @@ Abre **https://reguchis.github.io/Ajedrez-P30/**
 
 ## Privacidad
 
-Los nombres y resultados se guardan solo en el dispositivo de cada docente. Este repositorio contiene únicamente el código de la app. Para pasar un torneo a otro equipo usa *Ajustes › Respaldo*.
+Los nombres y resultados se guardan en el dispositivo de cada docente. Si el docente activa *Sincronizar con Google Drive*, también se guardan en su propio Drive, en una carpeta oculta que solo usa la app. Este repositorio contiene únicamente el código de la app. Para pasar un torneo a otro equipo usa *Ajustes › Mis datos y respaldo*.
 
 ## Archivos
 
