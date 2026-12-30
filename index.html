@@ -603,7 +603,7 @@ if(typeof document==="undefined"){
 /* ---------- Estado, guardado y nube ---------- */
 var LS_KEY="torneo-suizo-v1";
 var DEVICE=Math.random().toString(36).slice(2,10);
-var LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function tnL(t){var x="";for(t=t+1;t>0;t=Math.floor((t-1)/26))x=String.fromCharCode(65+(t-1)%26)+x;return x;}   // 1.6.8 (J-13): A…Z, AA, AB…
 function loadLocal(){try{var s=localStorage.getItem(LS_KEY);var d=s?JSON.parse(s):null;return d&&Array.isArray(d.players)&&Array.isArray(d.rondas)?d:null;}catch(e){return null;}}
 /* 1.3.20: si el dispositivo no deja guardar (sin espacio, navegación privada…), queda un aviso rojo fijo arriba hasta que se pueda guardar otra vez o lo cierres (vuelve a salir si sigue fallando, no antes de 1 minuto). */
 var SAVE_X=0;
@@ -626,7 +626,7 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.7";var BUILD="aa0cb23f"; window.__APPVER=VERSION;
+var VERSION="1.6.8";var BUILD="bb8922c5"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={jab:{},cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
@@ -897,8 +897,9 @@ function sorteoNames(){
   var GR=/^\d{1,2}\s?[A-Za-zÑñ]{1,2}$/;
   return ui.sorteoText.split(/\r?\n/).map(function(l){var c=l.split("\t").map(function(x){return x.trim();}).filter(Boolean),g="";
     if(c.length>1&&GR.test(c[c.length-1]))g=c.pop().replace(/\s+/g,"").toUpperCase();
+    else if(c.length>1&&ui.sorteoG&&ui.sorteoG[c[c.length-1]])g=c.pop().toUpperCase().slice(0,20);   // 1.6.8 (J-12): grupos traídos de Asistencia o Tareas, se llamen como se llamen
     var n=c.join(" ").replace(/\s+/g," ").trim();if(!g){var m=n.match(/^(.*?)[,;]\s*(\d{1,2}\s?[A-Za-zÑñ]{1,2})$/);if(m){n=m[1].trim();g=m[2].replace(/\s+/g,"").toUpperCase();}}
-    return {n:n,g:g};}).filter(function(x){return x.n;}).slice(0,200);
+    return {n:n,g:g};}).filter(function(x){return x.n;});
 }
 
 /* ---------- Salir de la app ---------- */
@@ -947,7 +948,7 @@ function projHtml(){
     var nT=0; rd.games.forEach(function(g){if(g.tanda+1>nT)nT=g.tanda+1;});
     for(var t=0;t<nT;t++){
       var list=rd.games.filter(function(g){return g.tanda===t;}).sort(function(a,b){return a.mesa-b.mesa;});
-      if(nT>1) body+='<p class="pj-h">Tanda '+LETTERS[t]+(t>0?' · entran conforme se desocupen tableros':'')+'</p>';
+      if(nT>1) body+='<p class="pj-h">Tanda '+tnL(t)+(t>0?' · entran conforme se desocupen tableros':'')+'</p>';
       body+='<div class="pj-grid'+(list.length<=6?' pj-one':'')+'">'+list.map(function(g){   // 1.4.13: hasta 6 mesas, una columna con letra más grande
         var r=g.res==="1-0"?"1–0":g.res==="0-1"?"0–1":g.res==="d"?"½–½":"";
         return '<div class="pj-row"><span class="pj-m">Mesa <b>'+g.mesa+'</b></span>'+who(g.w,"w")+'<span class="pj-vs">vs</span>'+who(g.b,"b")+'<span class="pj-r">'+r+'</span></div>';
@@ -1095,7 +1096,7 @@ function gamesHtml(games,ri,editable,preview){
     games.forEach(function(g,gi){if(g.tanda===t)list.push({g:g,gi:gi});});
     list.sort(function(a,b){return a.g.mesa-b.g.mesa;});
     if(nT>1){
-      h+='<h3'+(preview?'':' id="th-'+ri+'-'+t+'"')+'>Tanda '+LETTERS[t]+' <small>· '+list.length+(list.length===1?" partida":" partidas")+
+      h+='<h3'+(preview?'':' id="th-'+ri+'-'+t+'"')+'>Tanda '+tnL(t)+' <small>· '+list.length+(list.length===1?" partida":" partidas")+
         (t>0?" · entran conforme se desocupen tableros":"")+'</small></h3>';
     }
     h+='<div class="games"'+(preview||nT<2?'':' id="tg-'+ri+'-'+t+'"')+'>'+list.map(function(x){return gameHtml(x.g,ri,x.gi,editable,preview);}).join("")+'</div>';
@@ -1105,6 +1106,9 @@ function gamesHtml(games,ri,editable,preview){
   });
   return h;
 }
+/* 1.6.8 (J-11): si en una ronda anterior falta un resultado, el torneo no puede terminar: se dice en cuál y se abre con un toque */
+function faltaHtml(){var h="";state.rondas.slice(0,-1).forEach(function(rd,i){var n=rd.games.filter(function(g){return g.b!=null&&g.res==null;}).length;if(!n)return;
+  h+='<div class="banner buff"><b class="big">'+(n===1?'Falta 1 resultado':'Faltan '+n+' resultados')+' en la ronda '+(i+1)+'</b><p>Mientras falte, los puntos no están completos y el torneo no puede terminar.</p>'+(readOnly?'':'<button type="button" class="btn" id="b-falta-'+i+'" data-act="falta" data-i="'+i+'">Ir a la ronda '+(i+1)+'</button>')+'</div>';});return h;}
 function viewRonda(){
   var started=state.rondas.length>0,h="";
   if(readOnly) h+='<p class="note">Estás viendo el torneo en vivo. Solo quien lo organiza puede capturar resultados.</p>';
@@ -1133,6 +1137,7 @@ function viewRonda(){
   }
   h+='<div class="row between"><h2>Ronda '+(ri+1)+' <small>de '+state.rounds+'</small></h2>'+
      '<span class="prog'+(all?" done":"")+'">'+(all?"Ronda completa":doneN+" de "+real.length+" resultados")+'</span></div>';
+  if(isCurrent) h+=faltaHtml();
   if(isCurrent&&all&&!finished(state)&&state.rondas.length<state.rounds&&!readOnly){
     h+='<div class="banner"><b class="big">Ronda completa</b><p>Ya están los '+real.length+' resultados. Puedes emparejar la siguiente ronda.</p>'+
        '<button type="button" class="btn primary" id="b-next-top" data-act="next">Emparejar ronda '+(state.rondas.length+1)+'</button></div>';
@@ -1203,7 +1208,7 @@ function viewPos(){
        '<div class="row"><button type="button" class="btn" id="b-bk-pos" data-act="backup">Exportar respaldo</button>'+
        (rows[0].pw&&!readOnly?'<button type="button" class="btn" id="b-poclr" data-act="po-clear">Cambiar resultado de la final</button>':"")+'</div></div>';
   }else{
-    h+='<h2>Posiciones <small>tras '+n+(n===1?" ronda":" rondas")+'</small></h2>';
+    h+='<h2>Posiciones <small>tras '+n+(n===1?" ronda":" rondas")+'</small></h2>'+faltaHtml();
   }
   h+='<section class="panel">';
   (function(){var G2=[];rows.forEach(function(r){if(r.grupo&&G2.indexOf(r.grupo)<0)G2.push(r.grupo);});G2.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true});});
@@ -1259,6 +1264,8 @@ function viewJug(){
       '<div style="margin:10px 0"><div class="ayc"><span>Pega la lista de alumnos, uno por renglón.</span><details class="ayq"><summary class="ayb" aria-label="Más información">?</summary><div>Puedes copiarla de Excel. Si pones el grupo después del nombre (separado por tabulador o coma, ej. «María López, 3B»), queda como su grupo. La app reparte los números al azar y ajusta la cantidad de jugadores.</div></details></div></div>'+
       '<textarea id="in-sorteo" aria-label="Lista de alumnos para el sorteo" placeholder="María Fernanda López&#10;José Ángel Pérez&#10;…">'+esc(ui.sorteoText)+'</textarea>'+
       '<div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="b-sortear" data-act="'+(state.players.some(function(p){return p.name;})?"ask":"sortear")+'" data-c="sorteo">Sortear números</button></div>';
+    var nS=ui.sorteoText?sorteoNames().length:0;
+    if(nS>200) h+='<p class="warn" id="sorteo-max">La lista tiene '+nS+' alumnos y un torneo admite hasta 200. Quita '+(nS-200)+' renglones para poder sortear.</p>';
     if(ui.confirm==="sorteo"){
       h+='<div class="banner buff" style="margin-top:10px"><p>Ya hay nombres capturados. El sorteo los reemplaza con la lista pegada.</p>'+
          '<div class="row"><button type="button" class="btn danger" id="b-sortear2" data-act="sortear">Sí, sortear</button><button type="button" class="btn" id="b-cancel" data-act="cancel">Cancelar</button></div></div>';
@@ -1272,7 +1279,7 @@ function viewJug(){
     h+='<div class="prow'+(ab?' ab':'')+(p.active?'':' out')+'" data-q="'+esc(qN(p.id+" "+p.name+" "+(p.grupo||"")))+'"><b class="num">'+p.id+'</b>'+
        '<button type="button" class="pjv" id="jv-'+p.id+'" data-act="jv" data-id="'+p.id+'" aria-label="Editar jugador '+p.id+'"'+dis()+'><span id="jt-'+p.id+'">'+jTx(p)+'</span></button>'+
        '<input class="text pname" id="nombre-'+p.id+'" data-id="'+p.id+'" type="text" autocomplete="off" maxlength="60" placeholder="Nombre del alumno" aria-label="Nombre del jugador '+p.id+'" value="'+esc(p.name)+'"'+dis()+'>'+
-       '<div class="pje"><input class="text pgrp" id="grupo-'+p.id+'" data-id="'+p.id+'" type="text" autocomplete="off" maxlength="8" placeholder="Grupo" aria-label="Grupo del jugador '+p.id+'" value="'+esc(p.grupo||"")+'"'+dis()+'><button type="button" class="btn" id="jc-'+p.id+'" data-act="jv" data-id="'+p.id+'">Listo</button></div>'+
+       '<div class="pje"><input class="text pgrp" id="grupo-'+p.id+'" data-id="'+p.id+'" type="text" autocomplete="off" maxlength="20" placeholder="Grupo" aria-label="Grupo del jugador '+p.id+'" value="'+esc(p.grupo||"")+'"'+dis()+'><button type="button" class="btn" id="jc-'+p.id+'" data-act="jv" data-id="'+p.id+'">Listo</button></div>'+
        '<label class="sw"><input type="checkbox" class="pact" id="act-'+p.id+'" data-id="'+p.id+'"'+(p.active?" checked":"")+dis()+'> Juega</label></div>';
   });
   h+='</div>';
@@ -1344,10 +1351,10 @@ function manSections(){
    '<li><b>Restablecer configuración</b> (en Borrar datos, arriba de «Nuevo torneo desde cero»). No borra el torneo: después de mostrarte la lista y pedir confirmación, vuelve el nombre del torneo a «Torneo de Ajedrez Escolar», deja vacío el docente y pone 1 tablero y 15 minutos por tanda. Si la ronda actual aún no tiene resultados, sus mesas se reacomodan como al cambiar los tableros a mano.</li>'+
    '<li><b>Respaldo.</b> Con el torneo iniciado, si no has guardado un respaldo en los últimos 7 días aparece arriba de Ronda la tarjeta «Respaldo pendiente» con el botón «Exportar respaldo ahora» (no sale en solo lectura ni con el torneo guardado en la nube). Si el dispositivo no pudo guardar el torneo (sin espacio o navegación privada), queda un aviso rojo arriba: guarda un respaldo en ese momento. “Exportar respaldo” descarga un archivo con todo el torneo; “Restaurar (recuperar) un respaldo…” lo recupera desde el archivo; si el archivo es igual al torneo que ya tienes, la app avisa que no hay nada que recuperar (sección 9). Antes de restaurar, la app dice de qué fecha y hora es el respaldo y cómo va (ronda y resultados), junto a cómo va el torneo que tienes ahora; si el actual va más adelante, te lo advierte (desde la 1.4.2).</li>'+
    '<li><b>Ayuda.</b> “Ver manual de uso” abre esta guía; “Cómo empareja la app” explica las reglas del sistema suizo que usa.</li>'+
-   (IS_PWA?'<li><b>Actualizaciones.</b> Muestra la versión instalada y “Buscar actualización”. Si hay una versión nueva, toca “Actualizar”; el torneo guardado no se pierde. Si la versión nueva todavía se está publicando, la app te avisa y vuelve a revisar sola.</li><li><b>Sincronizar con Google Drive</b> (desde la 1.5.0): en Ajustes › Tus datos. Toca «Entrar con Google» una vez en cada aparato (celular, tablet, computadora) con la misma cuenta: la app guarda una copia en una carpeta oculta de tu Drive y la mantiene al día sola (al abrir la app, unos segundos después de cada cambio, al volver internet y cada 5 minutos). Lo capturado en un aparato pasa solo a los demás; gana el cambio más reciente, dato por dato. Tus datos se siguen guardando en el aparato y la app funciona igual sin internet. El permiso de Google dura una hora: después aparece arriba «Google Drive: toca para sincronizar» y con un toque sigue. «Copias de los últimos días» guarda cómo estaba tu Drive al empezar cada uno de los últimos 7 días; «Recuperar» muestra qué cambiaría y pide confirmación. Si el aparato pierde los datos, entra con Google y vuelven solos. Es un solo torneo: gana el que se cambió más recientemente.</li><li><b>Dirección e ícono</b> (desde la 1.4.18): en Ajustes › Actualizaciones aparece la dirección de la app con el botón «Copiar» y la guía «¿Ves el ícono anterior?», con los pasos para Android y para iPhone. En iPhone, quitar el ícono borra los datos: exporta un respaldo antes.</li>':'<li><b>Actualizaciones.</b> Muestra la versión y cómo se actualiza esta copia de la app.</li>')+
+   (IS_PWA?'<li><b>Actualizaciones.</b> Muestra la versión instalada y “Buscar actualización”. Si hay una versión nueva, toca “Actualizar”; el torneo guardado no se pierde. Si la versión nueva todavía se está publicando, la app te avisa y vuelve a revisar sola.</li><li><b>Sincronizar con Google Drive</b> (desde la 1.5.0): en Ajustes › Tus datos. Toca «Entrar con Google» una vez en cada aparato (celular, tablet, computadora) con la misma cuenta: la app guarda una copia en una carpeta oculta de tu Drive y la mantiene al día sola (al abrir la app, unos segundos después de cada cambio, al volver internet y cada 5 minutos). Lo capturado en un aparato pasa solo a los demás. <b>Captura en un solo aparato a la vez</b>: es un solo torneo y se queda completo el que se cambió más recientemente; no se combinan los resultados de dos aparatos. Desde la 1.6.8, si al llegar el otro torneo falta algo que aquí ya estaba, el de aquí se guarda 30 días en Ajustes › Respaldo › «Torneos reemplazados por la sincronización». Tus datos se siguen guardando en el aparato y la app funciona igual sin internet. El permiso de Google dura una hora: después aparece arriba «Google Drive: toca para sincronizar» y con un toque sigue. «Copias de los últimos días» guarda cómo estaba tu Drive al empezar cada uno de los últimos 7 días; «Recuperar» muestra qué cambiaría y pide confirmación. Si el aparato pierde los datos, entra con Google y vuelven solos.</li><li><b>Dirección e ícono</b> (desde la 1.4.18): en Ajustes › Actualizaciones aparece la dirección de la app con el botón «Copiar» y la guía «¿Ves el ícono anterior?», con los pasos para Android y para iPhone. En iPhone, quitar el ícono borra los datos: exporta un respaldo antes.</li>':'<li><b>Actualizaciones.</b> Muestra la versión y cómo se actualiza esta copia de la app.</li>')+
    '<li><b>Acerca de la app.</b> Versión, créditos y tecnología.</li>'+
    '<li><b>Salir.</b> “Salir de la app” hace lo mismo que el botón ⏻.</li>'+
-   '<li><b>Borrar datos</b>, de menor a mayor alcance: <b>Reiniciar torneo</b> borra rondas y resultados y conserva nombres y ajustes, para repetir con el mismo grupo; <b>Nuevo torneo desde cero</b> (en rojo) borra jugadores, rondas y resultados y regresa a 2 jugadores y 1 ronda; conserva la configuración: nombre del torneo, docente, tableros y minutos por tanda (se cambian en Ajustes › Configuración o en la pestaña Ronda). Antes, cada uno pregunta si quieres guardar un respaldo del torneo: <b>Guardar respaldo y borrar</b>, <b>Borrar sin respaldo</b> o Cancelar. Si todavía no hay rondas, Reiniciar torneo solo avisa. Después pide escribir BORRAR; el botón Confirmar se activa al escribirlo y Enter también confirma.</li></ul>'],
+   '<li><b>Borrar datos</b>, de menor a mayor alcance: <b>Reiniciar torneo</b> borra rondas y resultados y conserva nombres y ajustes, para repetir con el mismo grupo; <b>Nuevo torneo desde cero</b> (en rojo) borra jugadores, rondas y resultados y regresa a 2 jugadores y 1 ronda; conserva la configuración: nombre del torneo, docente, escuela, tableros y minutos por tanda (se cambian en Ajustes › Configuración o en la pestaña Ronda). Antes, cada uno pregunta si quieres guardar un respaldo del torneo: <b>Guardar respaldo y borrar</b>, <b>Borrar sin respaldo</b> o Cancelar. Si todavía no hay rondas, Reiniciar torneo solo avisa. Después pide escribir BORRAR; el botón Confirmar se activa al escribirlo y Enter también confirma.</li></ul>'],
   ["Conteo de material",
    '<ul>'+
    '<li>Al terminar el tiempo se cuentan solo las piezas que siguen dentro del tablero: dama 9, torre 5, alfil 3, caballo 3, peón 1. El rey no cuenta.</li>'+
@@ -1441,7 +1448,7 @@ window.addEventListener("unhandledrejection",function(e){errLog((e&&e.reason&&e.
    - Llave (Client ID) del proyecto «Apps P30»: la misma en las tres apps. El permiso de Google dura ~1 h y lo comparten
      las tres apps de este sitio; al vencer, la app muestra «Toca para sincronizar» (Google exige un toque para renovarlo).
    - Archivo «ajedrez.json» y copias diarias «ajedrez-AAAA-MM-DD.json» (se guardan las últimas 7).
-   - Al sincronizar: baja la copia de Drive, la combina con los datos del aparato (gana el cambio más reciente, dato por dato)
+   - Al sincronizar: baja la copia de Drive, la combina con los datos del aparato (gana el torneo completo que se cambió más recientemente)
      y sube el resultado. Si nada cambió, no sube nada. */
 const GD_CID='207593865237-dgi8dtvvubagj94dbq6j6e7rum1lcada.apps.googleusercontent.com',GD_SC='https://www.googleapis.com/auth/drive.appdata',GD_TK='p30.gdtok',GD_APP='ajedrez',GD_K='torneo-suizo-gd',GD_W='torneo-suizo-gdw',GD_API='https://www.googleapis.com/drive/v3/',GD_UP='https://www.googleapis.com/upload/drive/v3/files';
 let GDB=null,GDT=null,GDN=0,GDBAR=0,GDOPEN=false,GDCP=null;
@@ -1556,9 +1563,19 @@ function gdConfirm(m,f){if(confirm(m))f();}
 function gdCheck(F){return F&&F.tipo==='ajedrez-drive'&&F.state&&Array.isArray(F.state.players)&&Array.isArray(F.state.rondas)?'':'no es una copia del torneo';}
 async function gdMake(){return{tipo:'ajedrez-drive',formato:1,version:VERSION,generado:Date.now(),state:JSON.parse(JSON.stringify(state))};}
 /* el torneo completo: gana el que se cambió más recientemente (igual que la nube del plantel) */
-async function gdMerge(F){if(readOnly||docRef)return 0;const r=F.state,vacio=x=>!x.players.length&&!x.rondas.length;/* un aparato sin torneo siempre recibe el de Drive (aunque se haya tocado algún ajuste después) */if(vacio(state)&&!vacio(r)||!(vacio(r)&&!vacio(state))&&(+r.updatedAt||0)>(+state.updatedAt||0)){state=JSON.parse(JSON.stringify(r));saveLocal();return 1;}return 0;}
+async function gdMerge(F){if(readOnly||docRef)return 0;const r=F.state,vacio=x=>!x.rondas.length&&!x.players.some(p=>p&&(p.name||p.grupo)),pri=!gdSt().up;
+/* 1.6.8 (J-09): al entrar con Google por primera vez en este aparato, un torneo vacío (sin nombres ni rondas) nunca le gana a uno con datos, aunque se haya escrito el docente o algún ajuste después. Ya enlazado, «Nuevo torneo desde cero» sí pasa a los demás aparatos */
+if(pri&&vacio(r)&&!vacio(state)){state.updatedAt=Math.max(Date.now(),(+r.updatedAt||0)+1);saveLocal();return 0;}
+if(pri&&vacio(state)&&!vacio(r)||(+r.updatedAt||0)>(+state.updatedAt||0)){GDPER=rpGuarda(state,r);state=JSON.parse(JSON.stringify(r));saveLocal();return 1;}return 0;}
+/* 1.6.8 (J-10): si el torneo que llega de Drive no trae algo que aquí ya estaba (un nombre, una mesa o un resultado), el de aquí se guarda aparte: últimos 3, 30 días */
+var RP_KEY='torneo-suizo-reemp',GDPER=false;
+function rpL(){try{const L=JSON.parse(localStorage.getItem(RP_KEY)||'[]');return Array.isArray(L)?L.filter(x=>x&&x.st&&Array.isArray(x.st.players)&&Array.isArray(x.st.rondas)&&Date.now()-x.t<30*864e5):[]}catch(e){return[]}}
+function rpFalta(a,b){const N={};b.players.forEach(p=>{N[p.id]=p});if(a.players.some(p=>p.name&&!(N[p.id]&&N[p.id].name)))return true;
+return a.rondas.some((rd,i)=>rd.games.some(g=>{const h=b.rondas[i]&&b.rondas[i].games.find(x=>x.w===g.w&&x.b===g.b);return !h||g.res!=null&&h.res==null}))}
+function rpGuarda(a,b){try{if(!rpFalta(a,b))return false;localStorage.setItem(RP_KEY,JSON.stringify([{t:Date.now(),st:a}].concat(rpL()).slice(0,3)));return true}catch(e){return false}}
+function rpHtml(){const L=rpL();return L.length?'<div id="rpc" style="margin-top:12px"><p class="note"><b>Torneos reemplazados por la sincronización.</b> Al llegar uno más reciente de tu otro dispositivo, aquí se guardó el que estaba. «Recuperar» muestra primero cómo va y pide confirmación.</p>'+L.map((x,i)=>'<div class="gdcp"><span>'+fFH2(x.t)+' · '+avTx(x.st)+'</span><button type="button" class="btn" style="width:auto" data-act="rp-rec" data-i="'+i+'">Recuperar</button></div>').join('')+'</div>':''}
 function gdAbrir(txt){let F=null;try{F=JSON.parse(txt);}catch(e){}if(gdCheck(F))return toast('Esa copia no se pudo leer.');ui.restore=F.state;ui.confirm='restore';ui.cards.bkc=true;render();const b=document.getElementById('b-restore');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'});}
-function gdRefresh(n){toast('Google Drive: llegó el torneo actualizado de tu otro dispositivo');deferRender();}
+function gdRefresh(n){toast(GDPER?'Llegó un torneo más reciente de tu otro dispositivo. El que había aquí quedó en Ajustes › Respaldo':'Google Drive: llegó el torneo actualizado de tu otro dispositivo');GDPER=false;deferRender();}
 
 function updInner(){return updInner0()+errHtml()+apHtml();}
 /* 1.4.18: dirección de la app (para reinstalar o reconocer el ícono) */
@@ -1591,6 +1608,7 @@ function viewAj(){
   var bk='<p class="note">Guarda el torneo completo en un archivo (JSON) para no perderlo o para pasarlo a otro equipo.</p>'+
     '<button type="button" class="btn primary wf" id="b-backup" data-act="backup">Exportar respaldo</button>'+
     (readOnly?'':'<p class="note" style="margin-top:12px">¿Perdiste el torneo o cambiaste de equipo? Recupéralo desde un archivo Ajedrez_Respaldo_….json o .txt:</p><label class="btn wf" for="in-restore" style="justify-content:center">Restaurar (recuperar) un respaldo…</label><input type="file" id="in-restore" accept=".json,.txt,application/json,text/plain" hidden>');
+  if(!readOnly) bk+=rpHtml();
   var U=readOnly?null:undoRs();
   if(U){bk+=(ui.confirm==="rs-undo"?'<div class="banner buff"><p>El torneo vuelve a como estaba el '+fFH2(U.t)+', justo antes de restaurar el respaldo. Lo que capturaste después se pierde.</p><div class="row"><button type="button" class="btn danger" data-act="rs-undo">Sí, deshacer</button><button type="button" class="btn" data-act="cancel">Cancelar</button></div></div>':'<details id="undc" style="margin-top:10px"><summary>Deshacer…</summary><p class="note">Regresa el torneo a como estaba justo antes de restaurar el respaldo. Pide confirmación.</p><button type="button" class="btn wf" data-act="rs-undo">Deshacer la restauración ('+fFH2(U.t)+')</button></details>');}
   if(ui.confirm==="restore"&&ui.restore){
@@ -1635,7 +1653,7 @@ function viewAj(){
     if(ui.confirm==="reset"||ui.confirm==="fresh"){
       var txt=ui.confirm==="reset"
         ?'<b>Reiniciar torneo.</b> Se borran todas las rondas y resultados. Los nombres y ajustes se conservan.'
-        :'<b>Nuevo torneo desde cero.</b> Se borran los jugadores, las rondas y los resultados; la app vuelve a 2 jugadores y 1 ronda. Se conservan el nombre del torneo, el docente, los tableros y los minutos por tanda.';
+        :'<b>Nuevo torneo desde cero.</b> Se borran los jugadores, las rondas y los resultados; la app vuelve a 2 jugadores y 1 ronda. Se conservan el nombre del torneo, el docente, la escuela, los tableros y los minutos por tanda.';
       bd+='<div class="banner buff" id="askbox"><p>'+txt+'</p>'+
         '<label for="askw">Para confirmar, escribe BORRAR</label>'+
         '<input class="text" id="askw" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
@@ -1736,7 +1754,7 @@ function roundText(ri){
   rd.games.forEach(function(g){if(g.tanda+1>nT)nT=g.tanda+1;});
   var who=function(id){var nm=pname(id);return id+(nm?" "+nm:"");};
   for(var t=0;t<nT;t++){
-    if(nT>1) out.push("","Tanda "+LETTERS[t]);
+    if(nT>1) out.push("","Tanda "+tnL(t));
     rd.games.filter(function(g){return g.tanda===t;}).sort(function(a,b){return a.mesa-b.mesa;}).forEach(function(g){
       var r=g.res==="1-0"?"  1–0":g.res==="0-1"?"  0–1":g.res==="d"?"  ½–½":"";
       out.push("Mesa "+g.mesa+": "+who(g.w)+" vs "+who(g.b)+r);
@@ -1803,12 +1821,12 @@ function posPdfPages(P){
     c.fillText(pFit(c,"Empate en primer lugar: falta la final de desempate entre "+G.join(", ")+".",PW-2*PM),PM,y+14);y+=36}
   /* resultados de la ronda */
   var rd=P.rd,nT=0;rd.games.forEach(function(g){if(g.b!=null&&g.tanda+1>nT)nT=g.tanda+1;});
-  var GC=[["Mesa",80,"center"],["Blancas",(PW-2*PM-80-120)/2],["Resultado",120,"center"],["Negras",(PW-2*PM-80-120)/2]],L="ABCDEFGHIJ";
+  var GC=[["Mesa",80,"center"],["Blancas",(PW-2*PM-80-120)/2],["Resultado",120,"center"],["Negras",(PW-2*PM-80-120)/2]];
   sec("Resultados de la ronda "+P.k);hdr(GC);
   var gh=function(){hdr(GC);};
   for(var t=0;t<Math.max(nT,1);t++){
     var list=rd.games.filter(function(g){return g.b!=null&&(g.tanda||0)===t;}).sort(function(a,b){return a.mesa-b.mesa;});
-    if(nT>1){need(30,gh);c.fillStyle="#09094D";c.font="bold 14px "+PF;c.fillText("Tanda "+L[t],PM+8,y+15);y+=30}
+    if(nT>1){need(30,gh);c.fillStyle="#09094D";c.font="bold 14px "+PF;c.fillText("Tanda "+tnL(t),PM+8,y+15);y+=30}
     list.forEach(function(g){need(30,gh);var r=g.res==="1-0"?"1 – 0":g.res==="0-1"?"0 – 1":g.res==="d"?"½ – ½":"";
       row(GC,[g.mesa,who(g.w),r,who(g.b)],{bold:[0,g.res==="1-0",1,g.res==="0-1"]});});
   }
@@ -1854,10 +1872,10 @@ function rndPdf(ri){
       else{c.textAlign=q[2]||"left";c.fillText(pFit(c,v[i],q[1]-16),q[2]==="center"?x+q[1]/2:x+10,y+h/2);c.textAlign="left";}x+=q[1];});
     c.strokeStyle="#d4e0d6";c.lineWidth=1;c.beginPath();c.moveTo(PM,y+h+.5);c.lineTo(PW-PM,y+h+.5);c.stroke();y+=h}
   page();
-  var nT=0;rd.games.forEach(function(g){if(g.b!=null&&(g.tanda||0)+1>nT)nT=(g.tanda||0)+1;});var L="ABCDEFGHIJ";
+  var nT=0;rd.games.forEach(function(g){if(g.b!=null&&(g.tanda||0)+1>nT)nT=(g.tanda||0)+1;});
   for(var t=0;t<Math.max(nT,1);t++){
     var list=rd.games.filter(function(g){return g.b!=null&&(g.tanda||0)===t;}).sort(function(a,b){return a.mesa-b.mesa;});
-    if(nT>1){need(90);if(t>0)y+=14;c.fillStyle="#09094D";c.font="bold 20px "+PF;c.fillText("Tanda "+L[t]+(t>0?" · entran conforme se desocupen tableros":""),PM,y+16);y+=36}
+    if(nT>1){need(90);if(t>0)y+=14;c.fillStyle="#09094D";c.font="bold 20px "+PF;c.fillText("Tanda "+tnL(t)+(t>0?" · entran conforme se desocupen tableros":""),PM,y+16);y+=36}
     if(t===0||nT>1)hdr();
     list.forEach(function(g){need(46);var r=g.res==="1-0"?"1 – 0":g.res==="0-1"?"0 – 1":g.res==="d"?"½ – ½":"";row([g.mesa,who(g.w),r,who(g.b)],r);});
   }
@@ -1988,7 +2006,7 @@ function act(a,d){
       var lastR=state.rondas[state.rondas.length-1];
       if(ri===state.rondas.length-1&&!wasDone&&roundDone(lastR)){
         tReset(); render();
-        toast(finished(state)?"Torneo terminado. Revisa Posiciones.":"Ronda completa: ya puedes emparejar la ronda "+(state.rondas.length+1)+".");
+        toast(finished(state)?"Torneo terminado. Revisa Posiciones.":state.rondas.length>=state.rounds?"Ronda completa, pero falta un resultado en una ronda anterior.":"Ronda completa: ya puedes emparejar la ronda "+(state.rondas.length+1)+".");
         ajFoc(finished(state)?"fin":"next");
       }else if(ri===state.rondas.length-1&&!wasT&&tandaDone(ri,gT)){
         var nx=state.rondas[ri].games.some(function(g){return g.tanda===gT+1&&g.b!=null&&g.res==null;});
@@ -2030,6 +2048,7 @@ function act(a,d){
     case "man-top": window.scrollTo(0,0); break;
     case "man-back":
       var bk=ui.back||{tab:"ronda",round:null,y:0}; ui.back=null; ui.tab=bk.tab; ui.round=bk.round; render(); window.scrollTo(0,bk.y||0); break;
+    case "falta": ui.tab="ronda"; ui.round=+d.i; ui.unlock=true; ui.confirm=null; ui.copy=null; render(); window.scrollTo(0,0); break;
     case "unlock": ui.unlock=true; render(); break;
     case "ask": ui.confirm=d.c; render(); break;
     case "askb": if(d.c==="reset"&&!state.rondas.length){toast("Todavía no hay rondas que borrar.");break;} ui.confirm="bk-"+d.c; ui.askOk=false; ui.cards.bdc=true; render(); var ab=document.getElementById("askbox"); if(ab&&ab.scrollIntoView) ab.scrollIntoView({block:"center"}); break;
@@ -2042,6 +2061,7 @@ function act(a,d){
     case "gd-cp": gdCopias(); break;
     case "gd-rec": gdRecuperar(d.i); break;
     case "gd-out": gdSalir(); break;
+    case "rp-rec": var rp=rpL()[+d.i]; if(!rp) return; ui.restore=JSON.parse(JSON.stringify(rp.st)); ui.confirm="restore"; ui.cards.bkc=true; render(); var rq=document.getElementById("b-restore"); if(rq&&rq.scrollIntoView) rq.scrollIntoView({block:"center"}); break;
     case "backup": saveFile(FNM('Ajedrez','Respaldo',null)+".json",backupText(),"application/json").then(function(k){if(k===false)return;bkMark(); if(ui.tab==="ronda") render();}); break;
     case "csv": saveFile(FNM('Ajedrez','Posiciones',null)+".csv",csvText(),"text/csv"); break;
     case "pdf": posPdf(); break;
@@ -2061,6 +2081,7 @@ function act(a,d){
       if(state.rondas.length) return;
       var names=sorteoNames();
       if(names.length<2){ui.confirm=null;render();toast("Pega al menos dos nombres, uno por renglón.");return;}
+      if(names.length>200){ui.confirm=null;ui.sorteo=true;render();toast("Son "+names.length+" alumnos y caben 200: quita "+(names.length-200)+".");return;}
       shuffle(names);
       mutate(function(s){s.players=names.map(function(x,i){var p={id:i+1,name:x.n,active:true};if(x.g)p.grupo=x.g;return p;});});
       ui.confirm=null; ui.sorteoText=""; ui.sorteo=false; render();
@@ -2070,14 +2091,14 @@ function act(a,d){
     case "fresh":
       if(!ui.askOk) return; ui.askOk=false; ui.cards.bdc=false;
       ui.confirm=null; ui.round=null; ui.unlock=false; ui.sorteoText="";
-      mutate(function(s){var b=blank(2),keep={docente:s.docente||"",name:s.name||b.name,boards:s.boards||b.boards,minutes:s.minutes||b.minutes};Object.keys(s).forEach(function(k){delete s[k];});Object.keys(b).forEach(function(k){s[k]=b[k];});Object.keys(keep).forEach(function(k){s[k]=keep[k];});});
-      ui.tab="ronda"; tReset(); render(); window.scrollTo(0,0); toast("Nuevo torneo listo: 2 jugadores y 1 ronda; se conservan el nombre, los tableros y los minutos"); break;
+      mutate(function(s){var b=blank(2),keep={docente:s.docente||"",escuela:s.escuela||"",name:s.name||b.name,boards:s.boards||b.boards,minutes:s.minutes||b.minutes};Object.keys(s).forEach(function(k){delete s[k];});Object.keys(b).forEach(function(k){s[k]=b[k];});Object.keys(keep).forEach(function(k){s[k]=keep[k];});});
+      ui.tab="ronda"; tReset(); render(); window.scrollTo(0,0); toast("Nuevo torneo listo: 2 jugadores y 1 ronda; se conservan el nombre, la escuela, los tableros y los minutos"); break;
     case "pr-ask":
       try{navigator.storage.persist().then(function(r){PR.per=!!r;toast(r?"Listo: el navegador guardará el torneo de forma permanente":"El navegador no lo aceptó todavía. Instala la app, ábrela desde su ícono y vuelve a intentarlo.");render();}).catch(function(){toast("El navegador no lo aceptó todavía. Instala la app, ábrela desde su ícono y vuelve a intentarlo.");});}catch(e){}
       break;
     case "rscfg":
       var b0=blank(2);
-      if(state.name===b0.name&&!state.docente&&state.boards===b0.boards&&state.minutes===b0.minutes&&!SWP()&&!temaSet()){toast("La configuración ya está como viene de fábrica");break;}
+      if(state.name===b0.name&&!state.docente&&!escT()&&state.boards===b0.boards&&state.minutes===b0.minutes&&!SWP()&&!temaSet()){toast("La configuración ya está como viene de fábrica");break;}
       ui.confirm="rscfg"; ui.cards.bdc=true; render(); var rb=document.getElementById("askbox"); if(rb&&rb.scrollIntoView) rb.scrollIntoView({block:"center"}); break;
     case "swp": swT(); break;
     case "theme": temaT(d.v); break;
@@ -2098,8 +2119,9 @@ function act(a,d){
       var A=ui.asis,G=A.groups.filter(function(g){return g.on;});
       if(!G.length) return toast("Elige al menos un grupo.");
       var L=[];G.forEach(function(g){g.st.forEach(function(nm){L.push(nm+"\t"+g.name);});});
+      ui.sorteoG={};G.forEach(function(g){ui.sorteoG[g.name]=1;});
       ui.sorteoText=L.join("\n");ui.asis=null;ui.sorteo=true;render();
-      toast(L.length+" alumnos listos en «Sorteo automático»: revisa y toca «Sortear números».");
+      toast(L.length>200?"Son "+L.length+" alumnos y caben 200: quita "+(L.length-200)+" de la lista.":L.length+" alumnos listos en «Sorteo automático»: revisa y toca «Sortear números».");
       setTimeout(function(){var t=document.getElementById("b-sortear");if(t)try{t.scrollIntoView({block:"center"})}catch(z){}},60); break;
     case "pg": ui.pg=d.v||""; render(); break;
     case "jv": var jr=document.getElementById("jv-"+d.id).closest(".prow"),jo=!jr.classList.contains("ab"); ui.jab[d.id]=jo; jr.classList.toggle("ab",jo); if(jo) state.players.forEach(function(p){if(p.id===+d.id&&!p.name)document.getElementById("nombre-"+d.id).focus();}); else document.getElementById("jv-"+d.id).focus({preventScroll:true}); break;
@@ -2137,7 +2159,7 @@ document.addEventListener("input",function(e){
     mutate(function(s){s.players.forEach(function(p){if(p.id===id){p.name=t.value;var jt=document.getElementById("jt-"+id);if(jt)jt.innerHTML=jTx(p);}});},true);
   }else if(t.classList&&t.classList.contains("pgrp")){
     var gid=+t.dataset.id;
-    mutate(function(s){s.players.forEach(function(p){if(p.id===gid){p.grupo=t.value.trim().toUpperCase().slice(0,8);var jg=document.getElementById("jt-"+gid);if(jg)jg.innerHTML=jTx(p);}});},true);
+    mutate(function(s){s.players.forEach(function(p){if(p.id===gid){p.grupo=t.value.trim().toUpperCase().slice(0,20);var jg=document.getElementById("jt-"+gid);if(jg)jg.innerHTML=jTx(p);}});},true);
     ui.jab[gid]=true;
   }else if(t.id==="askw"){
     ui.askOk=t.value.replace(/\s+/g,"").toUpperCase()==="BORRAR";
