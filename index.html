@@ -132,7 +132,7 @@ p{margin:0}
 .banner.buff{background:var(--buff);color:var(--on-buff)}
 .banner b.big{font-family:var(--display);font-size:1.35rem;line-height:1.2}
 
-.btn{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.row.rbt,.row.eq,.row.eqr{align-items:stretch!important}.btn{min-height:44px;padding:7px 10px;line-height:1.25;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
 .btn.primary{background:var(--felt);border-color:var(--felt);color:var(--on-felt);font-size:1.02rem;min-height:50px}
 .btn.wide{width:100%}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
@@ -593,6 +593,7 @@ function standings(st){
   });
   // 1.3.7: los empatados comparten el lugar (3= y 3=, no 3= y 4=)
   rows.forEach(function(r,i){r.place=(i>0&&r.tie&&rows[i-1].tie&&same(rows[i-1],r))?rows[i-1].place:i+1;});
+  var nf0=needFinal(st,rows);if(nf0)rows.forEach(function(r){if(nf0.ids.indexOf(r.id)>=0){r.place=1;r.tie=true;}});
   return rows;
 }
 // 1.3.7: final de desempate entre todos los que empatan en primer lugar (2 o más)
@@ -637,7 +638,8 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.19";var BUILD="89009bf1"; window.__APPVER=VERSION;
+var VERSION="1.6.20";
+var BUILD="93b2f109"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={jab:{},cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
@@ -1134,7 +1136,7 @@ function viewRonda(){
       '<p class="lead">Indica cuántos jugadores y tableros tienes. El rol y las tandas se ajustan solos.</p>'+
       settingsBlock()+
       '<button type="button" class="btn primary wide" id="b-start" data-act="start"'+(activeCount()<2||readOnly?" disabled":"")+'>Iniciar torneo</button>'+
-      '<button type="button" class="btn tonal wide" id="b-manual" data-act="manual" data-s="1">Ver manual rápido</button></section>';
+      '<button type="button" class="btn tonal wide" id="b-manual" data-act="manual" data-s="1">Ver manual de uso</button></section>';
     h+='<div class="stack"><h2>Ronda 1 <small>vista previa</small></h2>'+
       '<p class="note">Cada alumno juega con el número que le tocó en el sorteo. El primero de cada mesa lleva blancas.</p>'+
       gamesHtml(prev,0,false,true)+'</div>';
@@ -1368,7 +1370,7 @@ function manSections(){
   ["Posiciones",
    '<ul>'+
    '<li><b>Tabla.</b> Lugar, número, alumno, resultado de cada ronda (1, ½, 0 o D de descanso), puntos y desempates.</li>'+
-   '<li><b>Desempates, en orden:</b> partida entre ellos (cuando empatan dos); Bch (Buchholz, suma de puntos de los rivales; un descanso cuenta como un rival con tus mismos puntos, para no castigar a quien descansó); Bch-1 (Buchholz sin el rival más débil); Gan (partidas ganadas). El signo = marca un empate sin resolver y los empatados comparten el lugar (por ejemplo, 3= y 3=).</li>'+
+   '<li><b>Desempates, en orden:</b> partida entre ellos (cuando empatan dos); Bch (Buchholz, suma de puntos de los rivales; un descanso cuenta como un rival con tus mismos puntos, para no castigar a quien descansó); Bch-1 (Buchholz sin el rival más débil); Gan (partidas ganadas). El signo = marca un empate sin resolver y los empatados comparten el lugar (por ejemplo, 3= y 3=). Si el empate es por el primer lugar, todos salen en 1= hasta que registres quién ganó la final.</li>'+
    '</ul>'+
    '<h4>Botones de abajo</h4>'+
    '<ul>'+
@@ -1710,7 +1712,7 @@ function viewAj(){
   }
   var ay='<p class="note">Instrucciones de cada pantalla, cuidado de tus datos y qué hacer si algo sale mal.</p>'+
     '<button type="button" class="btn tonal wf" id="b-manual2" data-act="manual">📖 Ver manual de uso</button>'+
-    '<details id="cemp"><summary>Cómo empareja la app</summary><ol>'+
+    '<details id="cemp"><summary><b>Cómo empareja la app</b></summary><ol>'+
     '<li>Ordena a los jugadores por puntos: victoria 1, tablas ½, derrota 0.</li>'+
     '<li>Empareja dentro del mismo grupo de puntos, mitad alta contra mitad baja. Si sobra uno, juega contra el mejor del grupo siguiente.</li>'+
     '<li>Nadie repite rival y los colores se alternan: nadie lleva el mismo color tres veces seguidas (salvo que no haya otra forma, que es rarísimo).</li>'+
@@ -1875,6 +1877,9 @@ function copyText(txt){
    con el campeón y los lugares arriba. Si una ronda está a medias, el PDF sale con la anterior completa. */
 var PW=1000,PH=1294,PM=56,PF='"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 function pFit(c,t,w){t=String(t);if(c.measureText(t).width<=w)return t;while(t.length>1&&c.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…";}
+/* 1.6.20: achica la letra (hasta 70 %) antes de cortar un texto; pWr lo reparte en renglones */
+function pTx(c,t,w){t=String(t);var f=c.font,m=f.match(/([\d.]+)px/),z=m?+m[1]:0,s=z;while(m&&s>z*.7&&c.measureText(t).width>w){s-=.5;c.font=f.replace(m[0],s+'px');}return pFit(c,t,w);}
+function pWr(c,t,w){var L=[],l='';String(t).split(' ').forEach(function(x){var q=l?l+' '+x:x;if(l&&c.measureText(q).width>w){L.push(l);l=x;}else l=q;});if(l)L.push(l);return L;}
 function pdfDate(){var d=new Date(),M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],z=function(n){return (n<10?"0":"")+n;};return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
 function posPdfData(){
   var k=0;for(var i=0;i<state.rondas.length;i++){if(roundDone(state.rondas[i]))k=i+1;else break;}
@@ -1894,7 +1899,7 @@ function posPdfPages(P){
   function need(h,rep){if(y+h>PH-50){page();if(rep)rep();}}
   function sec(t){need(64);y+=14;c.fillStyle="#09094D";c.font="bold 21px "+PF;c.fillText(t,PM,y+14);y+=36}
   function hdr(cols){c.fillStyle="#09094D";c.fillRect(PM,y,PW-2*PM,32);c.fillStyle="#ffffff";c.font="bold 15px "+PF;var x=PM;cols.forEach(function(q){var w=q[1];c.textAlign="center";c.fillText(pFit(c,q[0],w-12),x+w/2,y+16);c.textAlign="left";x+=w;});y+=32}
-  function row(cols,vals,o){o=o||{};var h=30;if(o.bg){c.fillStyle=o.bg;c.fillRect(PM,y,PW-2*PM,h);}var x=PM;cols.forEach(function(q,i){var w=q[1];c.fillStyle=o.col&&o.col[i]?o.col[i]:o.mute?"#5b6470":"#14221a";c.font=((o.bold&&o.bold[i])?"bold ":"")+"15px "+PF;c.textAlign=q[2]||"left";c.fillText(pFit(c,vals[i],w-12),q[2]==="center"?x+w/2:x+8,y+h/2);c.textAlign="left";x+=w;});
+  function row(cols,vals,o){o=o||{};var h=30;if(o.bg){c.fillStyle=o.bg;c.fillRect(PM,y,PW-2*PM,h);}var x=PM;cols.forEach(function(q,i){var w=q[1];c.fillStyle=o.col&&o.col[i]?o.col[i]:o.mute?"#5b6470":"#14221a";c.font=((o.bold&&o.bold[i])?"bold ":"")+"15px "+PF;c.textAlign=q[2]||"left";c.fillText(pTx(c,vals[i],w-12),q[2]==="center"?x+w/2:x+8,y+h/2);c.textAlign="left";x+=w;});
     c.strokeStyle="#d4e0d6";c.lineWidth=1;c.beginPath();c.moveTo(PM,y+h+.5);c.lineTo(PW-PM,y+h+.5);c.stroke();y+=h}
   page();
   /* campeón y lugares */
@@ -1904,9 +1909,9 @@ function posPdfPages(P){
     if(g3.length)ln.push("Tercer lugar"+(g3.length>1?" (empate)":"")+": "+g3.map(lab).join(", "));
     var bh=96+ln.length*28;c.fillStyle="#eef0f8";c.strokeStyle="#09094D";c.lineWidth=2;c.beginPath();c.rect(PM,y,PW-2*PM,bh);c.fill();c.stroke();
     c.fillStyle="#8A0404";c.font="bold 16px "+PF;c.fillText("CAMPEÓN",PM+24,y+28);c.fillStyle="#14221a";c.font="bold 28px "+PF;c.fillText(pFit(c,lab(R[0])+"  ·  "+fmtPts(R[0].pts)+" pts"+(R[0].pw?" (ganó la final de desempate)":""),PW-2*PM-48),PM+24,y+62);
-    c.font="17px "+PF;ln.forEach(function(t,i){c.fillText(pFit(c,t,PW-2*PM-48),PM+24,y+96+i*28);});y+=bh+10}
+    c.font="17px "+PF;ln.forEach(function(t,i){c.font="17px "+PF;c.fillText(pTx(c,t,PW-2*PM-48),PM+24,y+96+i*28);});y+=bh+10}
   else if(P.nf){var G=P.nf.ids.map(function(id){return lab(R.filter(function(r){return r.id===id;})[0]);});c.fillStyle="#9a3412";c.font="bold 17px "+PF;
-    c.fillText(pFit(c,"Empate en primer lugar: falta la final de desempate entre "+G.join(", ")+".",PW-2*PM),PM,y+14);y+=36}
+    pWr(c,"Empate en primer lugar: falta la final de desempate entre "+G.join(", ")+".",PW-2*PM).forEach(function(t){need(26);c.fillStyle="#9a3412";c.font="bold 17px "+PF;c.fillText(t,PM,y+14);y+=24;});y+=12}
   /* resultados de la ronda */
   var rd=P.rd,nT=0;rd.games.forEach(function(g){if(g.b!=null&&g.tanda+1>nT)nT=g.tanda+1;});
   var GC=[["Mesa",80,"center"],["Blancas",(PW-2*PM-80-120)/2],["Resultado",120,"center"],["Negras",(PW-2*PM-80-120)/2]];
@@ -1957,7 +1962,7 @@ function rndPdf(ri){
   function need(h){if(y+h>PH-60){page();hdr();}}
   function row(v,res){var h=46,x=PM;GC.forEach(function(q,i){c.fillStyle="#14221a";c.font=(i===0?"bold 20px ":"18px ")+PF;
       if(i===2&&!res){c.strokeStyle="#9aa59d";c.lineWidth=1.5;c.strokeRect(x+25,y+9,q[1]-50,h-18);}
-      else{c.textAlign=q[2]||"left";c.fillText(pFit(c,v[i],q[1]-16),q[2]==="center"?x+q[1]/2:x+10,y+h/2);c.textAlign="left";}x+=q[1];});
+      else{c.textAlign=q[2]||"left";c.fillText(pTx(c,v[i],q[1]-16),q[2]==="center"?x+q[1]/2:x+10,y+h/2);c.textAlign="left";}x+=q[1];});
     c.strokeStyle="#d4e0d6";c.lineWidth=1;c.beginPath();c.moveTo(PM,y+h+.5);c.lineTo(PW-PM,y+h+.5);c.stroke();y+=h}
   page();
   var nT=0;rd.games.forEach(function(g){if(g.b!=null&&(g.tanda||0)+1>nT)nT=(g.tanda||0)+1;});
@@ -1968,7 +1973,7 @@ function rndPdf(ri){
     list.forEach(function(g){need(46);var r=g.res==="1-0"?"1 – 0":g.res==="0-1"?"0 – 1":g.res==="d"?"½ – ½":"";row([g.mesa,who(g.w),r,who(g.b)],r);});
   }
   var by=rd.games.filter(function(g){return g.b==null;});
-  if(by.length){need(60);y+=14;c.fillStyle="#14221a";c.font="bold 18px "+PF;c.fillText(pFit(c,"Descansa (1 punto): "+by.map(function(g){return who(g.w);}).join(", "),PW-2*PM),PM,y+16);y+=36}
+  if(by.length){need(60);y+=14;c.fillStyle="#14221a";c.font="bold 18px "+PF;c.fillText(pTx(c,"Descansa (1 punto): "+by.map(function(g){return who(g.w);}).join(", "),PW-2*PM),PM,y+16);y+=36}
   pages.forEach(function(cv,i){var x=cv.getContext("2d");x.fillStyle="#4b5563";x.font="12px "+PF;x.textAlign="right";x.textBaseline="middle";x.fillText("Ajedrez Escolar · página "+(i+1)+" de "+pages.length,PW-PM,PH-28);x.textAlign="left";});
   var b;try{b=pdfBlob(pages);}catch(e){return toast("No se pudo crear el PDF en este navegador.");}
   var name=FNM('Ajedrez','Ronda'+(ri+1),null)+".pdf",url=URL.createObjectURL(b);
