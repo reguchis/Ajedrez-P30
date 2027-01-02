@@ -637,7 +637,7 @@ function iosOk(x){try{localStorage.setItem('torneo-suizo-ios',(localStorage.getI
 function bkCard(){if(readOnly||docRef||!state.rondas.length)return '';var t=bkLast();if(t&&Date.now()-t<7*864e5)return '';var d=Math.max(1,Math.floor((Date.now()-t)/864e5));
 return '<section class="panel" id="bka" style="border-left:4px solid #c2410c"><h2 style="font-size:1.05rem;margin:0 0 4px">Respaldo pendiente</h2><p class="note">'+(t?'Tu último respaldo fue hace '+d+(d===1?' día':' días')+'.':'Todavía no has guardado un respaldo en este dispositivo.')+' El torneo vive solo en este dispositivo: guarda una copia fuera de él (correo o nube).</p><button type="button" class="btn primary wide" id="b-bk-now" data-act="backup">Exportar respaldo ahora</button></section>';}
 var state=loadLocal()||blank(2);
-var VERSION="1.6.16";var BUILD="e4734bef"; window.__APPVER=VERSION;
+var VERSION="1.6.17";var BUILD="4774a51a"; window.__APPVER=VERSION;
 var IS_PWA=!!document.querySelector('link[rel="manifest"]')&&location.protocol.indexOf("http")===0&&("serviceWorker" in navigator);
 var FRAMED=false; try{FRAMED=window.top!==window.self;}catch(e){FRAMED=true;}
 var ui={jab:{},cards:{},bdc:false,askOk:false,manOpen:{},back:null,shrink:null,proj:false,projView:"pairs",about:false,tab:"ronda",round:null,unlock:false,confirm:null,copy:null,copyMsg:"",manual:false,sorteo:false,sorteoText:"",restore:null};
@@ -1230,7 +1230,7 @@ function viewPos(){
   (function(){var G2=[];rows.forEach(function(r){if(r.grupo&&G2.indexOf(r.grupo)<0)G2.push(r.grupo);});G2.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true});});
     if(G2.length>1){var cur=G2.indexOf(ui.pg)>=0?ui.pg:"";h+='<div class="field"><label for="pgs">Grupo</label><select id="pgs" class="selg"><option value="">Todos los grupos</option>'+G2.map(function(g){return '<option value="'+esc(g)+'"'+(cur===g?' selected':'')+'>'+esc(g)+'</option>';}).join("")+'</select></div>'+(cur?'<p class="note">Solo '+esc(cur)+'. El lugar es el del torneo completo.</p>':'');}})();
   if(n&&rows.length>=8)h+=qBox("pq");
-  h+='<p class="note" id="tblhint" hidden>Desliza la tabla → para ver todas las columnas.</p><div class="tablewrap posw"><table><thead><tr><th>Lugar</th><th>No.</th><th style="text-align:left">Alumno</th>';
+  h+='<p class="note" id="tblhint" hidden>Desliza la tabla → para ver todas las columnas.</p><div class="tablewrap posw"><table><thead><tr><th>Lugar</th><th>No.</th><th>Alumno</th>';
   for(var i=0;i<Math.max(n,1);i++) h+='<th>R'+(i+1)+'</th>';
   h+='<th>Pts</th><th title="Buchholz">Bch</th><th title="Buchholz sin el rival más débil">Bch-1</th><th title="Partidas ganadas">Gan</th></tr></thead><tbody>';
   var anyTie=false,GS=[],PC='';rows.forEach(function(r){if(r.grupo&&GS.indexOf(r.grupo)<0)GS.push(r.grupo);});GS.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true});});
